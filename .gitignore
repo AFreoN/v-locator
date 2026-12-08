@@ -10,3 +10,9 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+
+# OS / build artifacts
+.DS_Store
+Thumbs.db
+*.apk
+*.aab

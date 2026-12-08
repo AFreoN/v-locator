@@ -1,3 +1,8 @@
+> **Note:** This is the original product brief the app was built from. Some details changed in
+> the implementation: for example, the app shows coordinates with an "Open in maps app" button instead
+> of an in-app map, so it needs no internet permission. The [README](../README.md) describes how the
+> app actually works.
+
 # SMS-Based On-Demand Location Sharing
 
 ## Product Overview

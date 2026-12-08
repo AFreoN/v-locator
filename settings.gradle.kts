@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "fv-locator"
+rootProject.name = "v-locator"
 include(":protocol", ":app")
