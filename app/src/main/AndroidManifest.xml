@@ -17,13 +17,13 @@
     <!-- No INTERNET permission: locations never leave the two phones except by SMS. -->
 
     <application
-        android:name=".FvlApp"
+        android:name=".VlApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/no_backup"
         android:icon="@mipmap/ic_launcher"
-        android:label="FV Locator"
+        android:label="V Locator"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@style/Theme.VLocator"
         tools:targetApi="37">
 
         <activity

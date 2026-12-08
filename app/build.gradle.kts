@@ -7,14 +7,14 @@ plugins {
 }
 
 android {
-    namespace = "dev.fvlocator"
+    namespace = "com.afreon.vlocator"
     // Compose 1.13 needs Android API 37.1+ at compile time. Runtime behaviour follows targetSdk.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "dev.fvlocator"
+        applicationId = "com.afreon.vlocator"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

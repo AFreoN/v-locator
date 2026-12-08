@@ -1,7 +1,17 @@
-# FV Locator
+# V Locator
 
 Android app for on-demand location sharing between trusted, paired phones over SMS.
 No server, no account, no internet permission. See [the concept](sms_location_sharing_overview.md).
+
+Package: `com.afreon.vlocator`. Screenshots (debug build on the emulator) are in
+[docs/screenshots](docs/screenshots).
+
+<p>
+  <img src="docs/screenshots/01-welcome.png" width="200">
+  <img src="docs/screenshots/09-locate-result.png" width="200">
+  <img src="docs/screenshots/06-people.png" width="200">
+  <img src="docs/screenshots/05-pair-confirm.png" width="200">
+</p>
 
 ## Status
 
@@ -13,8 +23,8 @@ No server, no account, no internet permission. See [the concept](sms_location_sh
 | Per-device consent, pause all, rate limits, notifications, activity log | ✅ done |
 | Request states, timeouts, late replies, stale/cached labelling | ✅ done |
 | Setup status screen, including Xiaomi Autostart | ✅ done |
-| Map view | ⏳ next: shows coordinates and "Open in maps app" for now |
-| Tested on real phones | ⏳ not yet (only the spike was) |
+| Map view | ➖ not planned: coordinates plus "Open in maps app", so the app needs no internet |
+| Tested on real phones | ✅ Samsung S24 Ultra ↔ Xiaomi 12 Pro |
 
 ## Build and install
 
@@ -35,9 +45,9 @@ Release builds are signed with a key kept outside the repo. `keystore.properties
 (gitignored) gives its path and passwords:
 
 ```
-storeFile=C:/path/to/fvlocator-release.jks
+storeFile=C:/path/to/vlocator-release.jks
 storePassword=...
-keyAlias=fvlocator
+keyAlias=vlocator
 keyPassword=...
 ```
 
@@ -57,12 +67,12 @@ Locate ──▶ Request{sentAt}  ──── 1 SMS (23 bytes) ────▶ 
 match by counter, show fix time + age + accuracy
 ```
 
-- **Pairing:** each phone shows a QR code (`FVL1:` + P-256 public key, number, name) and scans the
+- **Pairing:** each phone shows a QR code (`VL1:` + P-256 public key, number, name) and scans the
   other's. ECDH + HKDF-SHA256 derive one key per direction plus a 6-digit safety code.
 - **Messages:** `[version|type][40-bit counter][AES-256-GCM ciphertext + tag]`. The counter is the
   nonce, the request ID and the replay-protection sequence number (64-message sliding window).
   Sent as a **data SMS** to port 8901 by default (invisible in the messaging app), or text SMS
-  (`FVL:` + Base64) per device if the carrier drops data SMS.
+  (`VL:` + Base64) per device if the carrier drops data SMS.
 - **Trust:** the key decides, not the sender's number. Unknown, tampered and replayed messages are
   logged and ignored. Replies only go to the paired number.
 - **Keys at rest:** wrapped by an Android Keystore AES key. App data is excluded from backups.
@@ -82,7 +92,7 @@ spike/      throwaway background-location test app (findings in spike/README.md)
 ## Emulator testing notes
 
 - Pairing needs a camera. Debug builds show a "paste pairing code" field and log the code under
-  the `FVLocator` tag; release builds don't.
+  the `VLocator` tag; release builds don't.
 - Emulators don't deliver data SMS to each other, so switch the pairing to text SMS. Text SMS
   between two emulators also didn't arrive in testing; injecting them with
   `adb emu sms send <port> "<message>"` works.
