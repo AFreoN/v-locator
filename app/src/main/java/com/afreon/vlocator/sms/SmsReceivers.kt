@@ -43,7 +43,7 @@ class SmsReceiver : BroadcastReceiver() {
 
         val work = OneTimeWorkRequestBuilder<IncomingWorker>()
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-            .setInputData(IncomingWorker.input(sender, bytes, transport, receivedAt))
+            .setInputData(IncomingWorker.input(sender, bytes, transport, receivedAt, Sims.fromIntent(intent)))
             .build()
         // Identical duplicates collapse here; replay protection catches the rest.
         WorkManager.getInstance(context).enqueueUniqueWork("in-${digest(bytes)}", ExistingWorkPolicy.KEEP, work)

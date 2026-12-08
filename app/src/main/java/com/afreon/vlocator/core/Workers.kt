@@ -20,10 +20,11 @@ class IncomingWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val sender = inputData.getString(KEY_SENDER) ?: return Result.failure()
         val bytes = inputData.getByteArray(KEY_BYTES) ?: return Result.failure()
         val transport = Transport.valueOf(inputData.getString(KEY_TRANSPORT) ?: Transport.DATA.name)
+        val sim = inputData.getInt(KEY_SIM, -1).takeIf { it >= 0 }
 
         // Never retried: a retry could send a second SMS. Failures are logged instead.
         try {
-            val inbound = g.messenger.receive(sender, bytes, transport) ?: return Result.success()
+            val inbound = g.messenger.receive(sender, bytes, transport, sim) ?: return Result.success()
             when (inbound.payload) {
                 is Payload.Request -> g.responder.onRequest(inbound) { promoteToForeground() }
                 is Payload.Response -> g.requester.onResponse(inbound)
@@ -62,9 +63,11 @@ class IncomingWorker(context: Context, params: WorkerParameters) : CoroutineWork
         private const val KEY_BYTES = "bytes"
         private const val KEY_TRANSPORT = "transport"
         private const val KEY_RECEIVED_AT = "received_at"
+        private const val KEY_SIM = "sim"
 
-        fun input(sender: String, bytes: ByteArray, transport: Transport, receivedAt: Long): Data =
+        fun input(sender: String, bytes: ByteArray, transport: Transport, receivedAt: Long, sim: Int?): Data =
             Data.Builder()
+                .putInt(KEY_SIM, sim ?: -1)
                 .putString(KEY_SENDER, sender)
                 .putByteArray(KEY_BYTES, bytes)
                 .putString(KEY_TRANSPORT, transport.name)

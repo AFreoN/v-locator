@@ -1,6 +1,7 @@
 package com.afreon.vlocator.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -38,6 +39,8 @@ data class DeviceEntity(
     val lastHeardAt: Long? = null,
     /** The other phone removed the pairing. */
     val removedByPeer: Boolean = false,
+    /** Subscription ID of the SIM to send from on dual-SIM phones. Null: the phone's default SMS SIM. */
+    val simSubscriptionId: Int? = null,
 )
 
 enum class RequestState { SENDING, AWAITING, RECEIVED, TIMED_OUT, FAILED }
@@ -174,7 +177,11 @@ interface ActivityDao {
     suspend fun deleteAll()
 }
 
-@Database(entities = [DeviceEntity::class, RequestEntity::class, ActivityEntity::class], version = 1)
+@Database(
+    entities = [DeviceEntity::class, RequestEntity::class, ActivityEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)], // 2: devices.simSubscriptionId
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun devices(): DeviceDao
     abstract fun requests(): RequestDao

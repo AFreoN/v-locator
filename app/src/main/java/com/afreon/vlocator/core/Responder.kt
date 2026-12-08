@@ -35,7 +35,8 @@ class Responder(
             val lastRefusal = db.activity().lastTime(device.id, ActivityKind.REQUEST_REFUSED) ?: 0
             // Tell them once in a while, so a refused requester doesn't keep trying, without spending an SMS each time.
             if (now - lastRefusal > REFUSAL_REPLY_INTERVAL_MS) {
-                messenger.send(device, Payload.Response(inbound.counter, FixStatus.SHARING_OFF, null), inbound.transport)
+                messenger.send(device, Payload.Response(inbound.counter, FixStatus.SHARING_OFF, null), inbound.transport,
+                    replyOnSim = inbound.sim)
             }
             db.log(device, ActivityKind.REQUEST_REFUSED, "Location not shared: $why")
             return
@@ -51,7 +52,8 @@ class Responder(
 
         val promoted = promote()
         val result = location.acquire()
-        messenger.send(device, Payload.Response(inbound.counter, result.status, result.fix), inbound.transport)
+        messenger.send(device, Payload.Response(inbound.counter, result.status, result.fix), inbound.transport,
+            replyOnSim = inbound.sim)
 
         val summary = Describe.sharedSummary(result.status, result.fix)
         db.log(device, ActivityKind.REQUEST_ANSWERED, summary + if (promoted) "" else " (background limits applied)")

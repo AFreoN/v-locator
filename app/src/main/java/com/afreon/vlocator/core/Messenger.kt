@@ -20,13 +20,24 @@ class Messenger(
     private val onKeyMismatch: (DeviceEntity) -> Unit = {},
 ) {
 
-    data class Inbound(val device: DeviceEntity, val counter: Long, val payload: Payload, val transport: Transport)
+    /** [sim]: subscription ID of the SIM the message arrived on, if Android said. */
+    data class Inbound(val device: DeviceEntity, val counter: Long, val payload: Payload, val transport: Transport, val sim: Int? = null)
 
-    /** Returns the message counter. Throws if the SMS could not be handed to the carrier. */
-    suspend fun send(device: DeviceEntity, payload: Payload, transport: Transport = device.transport, tag: String? = null): Long {
+    /**
+     * Returns the message counter. Throws if the SMS could not be handed to the carrier.
+     * Sends from the SIM chosen for [device], else from [replyOnSim] (the SIM a request came in on, so a
+     * reply leaves from the number the other phone wrote to), else from the default SMS SIM.
+     */
+    suspend fun send(
+        device: DeviceEntity,
+        payload: Payload,
+        transport: Transport = device.transport,
+        tag: String? = null,
+        replyOnSim: Int? = null,
+    ): Long {
         val counter = db.devices().nextSendCounter(device.id)
         val bytes = Wire.seal(vault.unwrap(device.sendKeyWrapped), counter, payload)
-        sms.send(device.phone, bytes, transport, tag)
+        sms.send(device.phone, bytes, transport, tag, device.simSubscriptionId ?: replyOnSim)
         return counter
     }
 
@@ -34,7 +45,7 @@ class Messenger(
      * Tries the message against every paired device (the sender's number is only a hint: the
      * key decides). Returns null for forged, unknown or replayed messages, which are logged.
      */
-    suspend fun receive(sender: String, bytes: ByteArray, transport: Transport): Inbound? {
+    suspend fun receive(sender: String, bytes: ByteArray, transport: Transport, sim: Int? = null): Inbound? {
         if (!Wire.looksValid(bytes)) return null
         val candidates = db.devices().all().sortedByDescending { Phone.same(it.phone, sender) }
         for (device in candidates) {
@@ -51,7 +62,7 @@ class Messenger(
                 db.log(device, ActivityKind.REPLAY_REJECTED, "Ignored a repeated or outdated message (possible replay)")
                 return null
             }
-            return Inbound(db.devices().get(device.id) ?: device, opened.counter, opened.payload, transport)
+            return Inbound(db.devices().get(device.id) ?: device, opened.counter, opened.payload, transport, sim)
         }
         // Same number as a paired device but the key doesn't fit: almost always a pairing where the
         // two phones scanned codes from different pairing sessions. Say so, instead of failing silently.

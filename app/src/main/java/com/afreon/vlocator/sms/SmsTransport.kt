@@ -15,21 +15,27 @@ import kotlin.random.Random
  */
 class SmsTransport(private val context: Context) {
 
-    /** [tag] comes back in [SmsStatusReceiver] with the carrier's sent/delivered results. Throws if sending fails. */
-    fun send(destination: String, bytes: ByteArray, transport: Transport, tag: String?) {
+    /**
+     * [tag] comes back in [SmsStatusReceiver] with the carrier's sent/delivered results. [subscriptionId]
+     * picks the SIM on dual-SIM phones; null, or a SIM that's no longer in the phone, means the default
+     * SMS SIM. Throws if sending fails.
+     */
+    fun send(destination: String, bytes: ByteArray, transport: Transport, tag: String?, subscriptionId: Int? = null) {
         val sent = tag?.let { statusIntent(SmsStatusReceiver.ACTION_SENT, it) }
         val delivered = tag?.let { statusIntent(SmsStatusReceiver.ACTION_DELIVERED, it) }
+        val manager = manager(subscriptionId?.takeIf { Sims.isActive(context, it) })
         when (transport) {
-            Transport.DATA -> manager().sendDataMessage(destination, null, DATA_PORT, bytes, sent, delivered)
-            Transport.TEXT -> manager().sendTextMessage(destination, null, Wire.toText(bytes), sent, delivered)
+            Transport.DATA -> manager.sendDataMessage(destination, null, DATA_PORT, bytes, sent, delivered)
+            Transport.TEXT -> manager.sendTextMessage(destination, null, Wire.toText(bytes), sent, delivered)
         }
     }
 
-    private fun manager(): SmsManager = if (Build.VERSION.SDK_INT >= 31) {
-        context.getSystemService(SmsManager::class.java)
+    @Suppress("DEPRECATION")
+    private fun manager(subscriptionId: Int?): SmsManager = if (Build.VERSION.SDK_INT >= 31) {
+        val default = context.getSystemService(SmsManager::class.java)
+        if (subscriptionId != null) default.createForSubscriptionId(subscriptionId) else default
     } else {
-        @Suppress("DEPRECATION")
-        SmsManager.getDefault()
+        if (subscriptionId != null) SmsManager.getSmsManagerForSubscriptionId(subscriptionId) else SmsManager.getDefault()
     }
 
     private fun statusIntent(action: String, tag: String) = PendingIntent.getBroadcast(

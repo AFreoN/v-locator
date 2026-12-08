@@ -26,6 +26,9 @@ More screenshots are in [docs/screenshots](docs/screenshots). The original produ
   entry. Sharing can be paused per device, or for everyone at once.
 - **Rate-limited.** Each device can make at most 12 requests per hour, so a lookup can't turn into
   tracking or run up SMS charges.
+- **Dual SIM.** Choose which SIM sends to each person. By default the phone's default SMS SIM is
+  used, and replies leave from the SIM the request arrived on. Listing the SIMs needs the phone
+  permission, which the app asks for only when you open the SIM picker.
 - **No `INTERNET` permission.** The result shows as coordinates with accuracy and age, plus an
   "Open in maps app" button.
 

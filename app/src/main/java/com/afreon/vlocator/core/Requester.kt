@@ -118,7 +118,7 @@ class Requester(private val context: Context, private val db: AppDatabase, priva
     }
 
     suspend fun onPing(inbound: Messenger.Inbound) {
-        messenger.send(inbound.device, Payload.Pong(inbound.counter), inbound.transport)
+        messenger.send(inbound.device, Payload.Pong(inbound.counter), inbound.transport, replyOnSim = inbound.sim)
         db.log(inbound.device, ActivityKind.CONNECTION_TEST, "Answered a connection test")
     }
 

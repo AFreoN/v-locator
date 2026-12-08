@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Only to list the SIMs on dual-SIM phones, asked for when the user picks one. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <!-- No INTERNET permission: locations never leave the two phones except by SMS. -->
 

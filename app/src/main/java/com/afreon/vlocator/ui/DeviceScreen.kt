@@ -1,6 +1,14 @@
 package com.afreon.vlocator.ui
 
+import android.Manifest
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.outlined.SimCard
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,6 +63,7 @@ import com.afreon.vlocator.data.Transport
 import com.afreon.vlocator.data.log
 import com.afreon.vlocator.graph
 import com.afreon.vlocator.protocol.Payload
+import com.afreon.vlocator.sms.Sims
 import kotlinx.coroutines.launch
 
 @Composable
@@ -126,6 +135,11 @@ fun DeviceScreen(id: Long, onBack: () -> Unit) {
                 }
             }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            if (Sims.isMultiSim(context)) {
+                SimRow(d.name, d.simSubscriptionId) { sim ->
+                    scope.launch { graph.db.devices().update(d.copy(simSubscriptionId = sim)) }
+                }
+            }
             ListRow("Test connection", "Sends a test message and notifies you when ${d.name}'s phone answers.",
                 Icons.Outlined.NetworkCheck) {
                 TextButton(onClick = {
@@ -170,6 +184,77 @@ fun DeviceScreen(id: Long, onBack: () -> Unit) {
                 }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Remove") }
             },
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+/**
+ * "Send from" on dual-SIM phones. Replies to [name]'s requests also leave from the chosen SIM; with
+ * the default, they leave from the SIM the request arrived on.
+ */
+@Composable
+private fun SimRow(name: String, selected: Int?, onSelect: (Int?) -> Unit) {
+    val context = LocalContext.current
+    var refresh by remember { mutableStateOf(0) }
+    val sims = remember(refresh) { Sims.active(context) }
+    var choosing by remember { mutableStateOf(false) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refresh++
+        if (granted) choosing = true
+        else Toast.makeText(context, "Without phone permission, V Locator can't list your SIMs. " +
+            "SMS still go from your default SMS SIM.", Toast.LENGTH_LONG).show()
+    }
+
+    val current = selected?.let { id -> sims.firstOrNull { it.subscriptionId == id } }
+    val missing = selected != null && Sims.canList(context) && current == null
+    ListRow(
+        "Send from",
+        when {
+            selected == null -> "Default SMS SIM. Replies go out on the SIM the request came in on."
+            missing -> "The chosen SIM isn't in this phone. Using the default SMS SIM."
+            current != null -> current.label
+            else -> "A chosen SIM"
+        },
+        Icons.Outlined.SimCard,
+        if (missing) Tone.Warning else Tone.Info,
+    ) {
+        TextButton(onClick = {
+            if (Sims.canList(context)) choosing = true else askPermission.launch(Manifest.permission.READ_PHONE_STATE)
+        }) { Text("Change") }
+    }
+
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            icon = { Icon(Icons.Outlined.SimCard, contentDescription = null) },
+            title = { Text("Send to $name from") },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    val options = listOf<Pair<Int?, String>>(null to "Default SMS SIM") +
+                        sims.map { it.subscriptionId to it.label }
+                    options.forEach { (id, label) ->
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = selected == id, role = Role.RadioButton) {
+                                    onSelect(id)
+                                    choosing = false
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected == id, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("Requests, tests and replies to $name go out on this SIM, charged by its carrier. " +
+                        "$name's replies still come to the number you paired with.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = false }) { Text("Cancel") } },
         )
     }
 }
