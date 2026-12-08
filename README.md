@@ -48,7 +48,7 @@ allows default SMS apps and a few other exceptions.
      [Releases](https://github.com/AFreoN/v-locator/releases) or one you built yourself (see below):
 
      ```powershell
-     adb install -r v-locator-0.1.0-arm64-v8a.apk
+     adb install -r v-locator-1.1.0-arm64-v8a.apk
      ```
 
    Opening the APK file on the phone may be blocked, and installing through Obtainium may be too.
