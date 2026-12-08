@@ -34,21 +34,27 @@ More screenshots are in [docs/screenshots](docs/screenshots). The original produ
 V Locator is Android-only (Android 10+). It isn't on Google Play: Play's SMS permission policy only
 allows default SMS apps and a few other exceptions.
 
-1. Build the APK (see below), or download it from [Releases](https://github.com/AFreoN/v-locator/releases)
-   if there's one there.
-2. Install it over USB with `adb`:
+1. Install the app in one of two ways:
+   - **With [Obtainium](https://github.com/ImranR98/Obtainium)**, which installs from this repo's
+     [Releases](https://github.com/AFreoN/v-locator/releases) and keeps the app updated. Tap the
+     badge on the phone, or add `https://github.com/AFreoN/v-locator` in Obtainium by hand.
 
-   ```powershell
-   adb install -r app-arm64-v8a-release.apk
-   ```
+     [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AFreoN/v-locator)
 
-   Installing the APK file directly on the phone may be blocked. In some countries, Play Protect's
-   enhanced fraud protection blocks SMS-receiving apps installed from a browser, file manager or
-   chat app. Installs over adb aren't affected.
-3. Open the app and follow the setup checklist: SMS, location (*Allow all the time*),
+   - **Over USB with `adb`**, using the APK from
+     [Releases](https://github.com/AFreoN/v-locator/releases) or one you built yourself (see below):
+
+     ```powershell
+     adb install -r v-locator-0.1.0-arm64-v8a.apk
+     ```
+
+   Opening the APK file on the phone may be blocked, and installing through Obtainium may be too.
+   In some countries, Play Protect's enhanced fraud protection blocks SMS-receiving apps installed
+   from a browser, file manager or chat app. Installs over adb aren't affected.
+2. Open the app and follow the setup checklist: SMS, location (*Allow all the time*),
    notifications, and battery set to *Unrestricted*. On Xiaomi and similar phones, also turn on
    *Autostart*.
-4. Pair with the other phone. Open **People → Pair device** on both phones, scan each other's QR
+3. Pair with the other phone. Open **People → Pair device** on both phones, scan each other's QR
    code, and check that both phones show the same safety code.
 
 Uninstalling deletes the pairing keys, which live in the Android Keystore. Both phones then need
